@@ -1,6 +1,13 @@
 const allData = loadData();
+const createUniqueId = (() => {
+  let c = 0;
+  return () =>
+    Date.now().toString(36) +
+    (c++).toString(36).padStart(4, "0") +
+    Math.random().toString(36).substring(2, 5);
+})();
 function createBord(title, lists) {
-  let id = Math.random();
+  const id = createUniqueId();
   const obj = {};
 
   obj.id = id;
@@ -10,7 +17,7 @@ function createBord(title, lists) {
   return obj;
 }
 function createList(title, cards) {
-  let id = Math.random();
+  const id = createUniqueId();
   const obj = {};
   obj.id = id;
   obj.title = title || "";
@@ -18,21 +25,30 @@ function createList(title, cards) {
   return obj;
 }
 function createCard(title) {
-  let id = Math.random();
+  const id = createUniqueId();
   const obj = {};
   obj.id = id;
   obj.title = title;
+  obj.complited = false;
   return obj;
 }
-function addNewTo(array, obj) {
-  array.push(obj);
+function addNewTo(array, obj, index = undefined) {
+  if (index != undefined && index != null) {
+    array.splice(index, 0, obj);
+  } else {
+    array.push(obj);
+  }
 }
+
 function removeFrom(array, id) {
   const index = array.findIndex((item) => item.id == id);
   array.splice(index, 1);
 }
 function rename(obj, title) {
   obj.title = title;
+}
+function updateCardComplited(card, complited) {
+  card.complited = complited;
 }
 function findBordById(id) {
   return allData.find((b) => b.id == id);
@@ -51,10 +67,24 @@ function addListToBord(bordId, title) {
   addNewTo(bord.lists, list);
   return bord;
 }
-function addCardToList(bordId, listId, title) {
+function addCardToList(bordId, listId, title, index = undefined) {
   const bord = findBordById(bordId);
-  const list = findListById(bordId,listId);
+  const list = findListById(bordId, listId);
   const card = createCard(title);
+  addNewTo(list.cards, card, index);
+  return bord;
+}
+function removeCardToList(bordId, listId, cardId) {
+  const bord = findBordById(bordId);
+  const list = findListById(bordId, listId);
+  removeFrom(list.cards, cardId);
+  return bord;
+}
+function swapCard(prevBordId, prevListId, bordId, listId, cardId) {
+  const card = findCardById(prevBordId, prevListId, cardId);
+  const prevBord = findBordById(bordId);
+  const list = findListById(bordId, listId);
   addNewTo(list.cards, card);
+  const bord = removeCardToList(prevBordId, prevListId, cardId);
   return bord;
 }

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div
+      id="source"
+      draggable="true"
+      style="width: 100px; height: 100px; background: red"
+    >
+      مرا بکش
+    </div>
+
+    <div
+      id="target"
+      style="width: 200px; height: 200px; background: blue; margin-top: 20px"
+    >
+      اینجا رها کن
+    </div>
+    <input type="checkbox" name="" id="" />
+    <script>
+      const source = document.getElementById("source");
+      const target = document.getElementById("target");
+
+      // --- رویدادهای المان مبدأ (Source) ---
+      source.addEventListener("dragstart", function (e) {
+        // داده‌ای که می‌خواهیم منتقل کنیم را ذخیره می‌کنیم
+        e.dataTransfer.setData("text/plain", this.id);
+        // می‌توانیم جلوه بصری هم تغییر دهیم
+        this.style.opacity = "0.5";
+      });
+
+      source.addEventListener("dragend", function (e) {
+        // بعد از پایان کشیدن، حالت را برمی‌گردانیم
+        this.style.opacity = "1";
+      });
+
+      // --- رویدادهای المان مقصد (Target) ---
+      // برای اینکه مرورگر اجازه رها کردن بدهد، حتماً باید preventDefault روی dragover باشد
+      target.addEventListener("dragover", function (e) {
+        e.preventDefault(); // این خط بسیار حیاتی است!
+        // می‌توانیم یک افکت بصری بدهیم که نشان دهد اینجا قابل رها کردن است
+        this.style.background = "lightblue";
+      });
+
+      target.addEventListener("dragleave", function (e) {
+        // وقتی از روی المان خارج می‌شود، رنگ را برمی‌گردانیم
+        this.style.background = "blue";
+      });
+
+      target.addEventListener("drop", function (e) {
+        e.preventDefault(); // جلوگیری از رفتار پیش‌فرض مرورگر (مثل باز کردن لینک)
+        // داده‌ای که در dragstart ذخیره کردیم را برمی‌داریم
+        const data = e.dataTransfer.getData("text/plain");
+        const draggedElement = document.getElementById(data);
+
+        // عملیات نهایی: مثلاً المان را به داخل مقصد منتقل می‌کنیم
+        this.appendChild(draggedElement);
+
+        // رنگ را به حالت اول برمی‌گردانیم
+        this.style.background = "blue";
+        // المان کشیده شده را دوباره شفاف می‌کنیم
+        draggedElement.style.opacity = "1";
+      });
+    </script>
+  </body>
+</html>

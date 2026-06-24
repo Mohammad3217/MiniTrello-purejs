@@ -14,6 +14,7 @@ function renderBord(bord) {
 
   const listsContainer = document.createElement("div");
   listsContainer.className = "board-lists";
+  listsContainer.name = "board-lists";
 
   const lists = bord?.lists.map((list) => renderList(list));
 
@@ -40,12 +41,14 @@ function renderBord(bord) {
 function renderList(list) {
   const cardsContainer = document.createElement("ul");
   cardsContainer.className = "list-cards";
+  cardsContainer.name = "list-cards";
+  // cardsContainer.dragover =true;
 
   const cards = list?.cards.map((card) => renderCard(card));
 
-  const ol = document.createElement("ol");
-  ol.className = "list";
-  ol.id = list.id;
+  const div = document.createElement("div");
+  div.className = "list";
+  div.id = list.id;
 
   const h = document.createElement("h2");
   h.className = "list-title";
@@ -58,15 +61,23 @@ function renderList(list) {
   addCardBtn.innerHTML = `<span class="btn-icon">＋</span> Add new card`;
 
   cardsContainer.replaceChildren(...cards);
-  ol.replaceChildren(h, cardsContainer, addCardBtn);
-  return ol;
+  div.replaceChildren(h, cardsContainer, addCardBtn);
+  div.draggable = true;
+  return div;
 }
 
 function renderCard(card) {
   const li = document.createElement("li");
+  const check = document.createElement("input");
+  const title = document.createTextNode(card.title);
+  check.type = "checkbox";
+  check.name = "checkedCard";
+  check.checked = card.complited;
   li.className = "card-item";
   li.id = card.id;
-  li.textContent = card.title;
+  li.replaceChildren(title, check);
+  li.draggable = true;
+  li.name = "card";
   return li;
 }
 

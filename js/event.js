@@ -28,6 +28,19 @@ document.addEventListener("click", (e) => {
     const target = e.target.closest?.('[name="addCard"]') || e.target;
     handleAddCard(target);
   }
+  if (
+    e.target?.name == "checkedCard" ||
+    e.target.closest?.('[name="checkedCard"]')
+  ) {
+    const { bordId, listId } = handleIdis(e.target);
+    console.log({ bordId, listId });
+    const check = e.target.checked;
+    console.log(check);
+    const card = findCardById(bordId, listId, e.target.parentElement.id);
+
+    updateCardComplited(card, check);
+    saveData(allData);
+  }
 });
 
 // Async handlers for modal
@@ -87,3 +100,68 @@ async function handleAddCard(target) {
   const bord = addCardToList(bordId, listId, title || "Untitled Card");
   renderBord(bord);
 }
+function handleIdis(target) {
+  const listElement = target.closest(".list");
+  const boardElement = listElement.closest(".board");
+  const bordId = boardElement.id;
+  const listId = listElement.id;
+  return { bordId, listId };
+}
+document.addEventListener("dragstart", (e) => {
+  e.target.style.opacity = 0;
+  if (e.target?.name == "card") {
+    const prevBordId = e.target.closest(".board")?.id;
+    const prevListId = e.target.closest(".list")?.id;
+    const cardId = `${e.target.id}`;
+    idis = { prevBordId, prevListId, cardId };
+    e.dataTransfer.setData("text/plain", JSON.stringify(idis));
+  }
+  if (e.target?.name == "list-cards") {
+    // const cardId =e.target.id
+    console.log(e.target.name);
+  }
+});
+document.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  // console.log(e);
+});
+// document.addEventListener("dragenter", (e) => {
+//   if (e.target?.name=="board-lists") {
+//     console.log("bord");
+//   }
+//   if (e.target?.name == "list-cards") {
+//     const ul=e.target.parentElement
+//     console.log("ul");
+//     // console.log(ul);
+//     // console.log(e.target.getBoundingClientRect());
+//   }
+// });
+// document.addEventListener("dragleave",(e)=>{
+//   console.log(e);
+// })
+
+document.addEventListener("drop", (e) => {
+  e.preventDefault();
+  const bord = e.target.closest(".board-lists");
+  const list = e.target.closest(".list-cards");
+  if (bord && !list) {
+    // console.log("onbord");
+  }
+  if (bord && list) {
+    const data = e.dataTransfer.getData("text/plain");
+    if (data) {
+      // console.log("onlist");
+      const { prevBordId, prevListId, cardId } = JSON.parse(data);
+      const bordId = bord.parentElement.id;
+      const listId = list.parentElement.id;
+      const newBord = swapCard(prevBordId, prevListId, bordId, listId, cardId);
+      renderBord(newBord);
+    }
+  }
+});
+
+document.addEventListener("dragend", (e) => {
+  setTimeout(() => {
+    e.target.style.opacity = 1;
+  }, 300);
+});
