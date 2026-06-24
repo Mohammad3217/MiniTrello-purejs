@@ -33,11 +33,9 @@ document.addEventListener("click", (e) => {
     e.target.closest?.('[name="checkedCard"]')
   ) {
     const { bordId, listId } = handleIdis(e.target);
-    console.log({ bordId, listId });
-    const check = e.target.checked;
-    console.log(check);
-    const card = findCardById(bordId, listId, e.target.parentElement.id);
 
+    const check = e.target.checked;
+    const card = findCardById(bordId, listId, e.target.parentElement.id);
     updateCardComplited(card, check);
     saveData(allData);
   }
@@ -46,9 +44,9 @@ document.addEventListener("click", (e) => {
 // Async handlers for modal
 async function handleAddBoard(target) {
   const title = await showModal({
-    title: "Create New Board",
-    placeholder: "Enter board name...",
-    defaultValue: "My Board",
+    title: "افزودن یک صفحه جدید",
+    placeholder: "نامی برای صفحه انتخاب کنید",
+    defaultValue: "صفحه بدون عنوان ",
   });
 
   if (title === null || title === undefined) return; // User cancelled
@@ -70,9 +68,9 @@ async function handleAddList(target) {
   const bordId = boardElement.id;
 
   const title = await showModal({
-    title: "Add New List",
-    placeholder: "Enter list name...",
-    defaultValue: "New List",
+    title: "افزودن لیست جدید",
+    placeholder: "نامی برای لیست وارد کنید...",
+    defaultValue: "لیست جدید",
   });
 
   if (title === null || title === undefined) return; // User cancelled
@@ -90,9 +88,9 @@ async function handleAddCard(target) {
   const listId = listElement.id;
 
   const title = await showModal({
-    title: "Add New Card",
-    placeholder: "Enter card title...",
-    defaultValue: "New Task",
+    title: "افزودن کارت جدید",
+    placeholder: "عنوانی برای کارت انتخاب کنید...",
+    defaultValue: "کارت جدید",
   });
 
   if (title === null || title === undefined) return; // User cancelled
@@ -125,7 +123,16 @@ document.addEventListener("dragover", (e) => {
   e.preventDefault();
   // console.log(e);
 });
-// document.addEventListener("dragenter", (e) => {
+
+document.addEventListener("dragenter", (e) => {
+  const listElement = e.target.closest(".list-cards");
+  const boardElement = e.target.closest(".board-lists");
+  if (listElement && boardElement) {
+    // setTimeout(() => {
+    listElement.classList.add("drag-over");
+    // }, 300);
+  }
+});
 //   if (e.target?.name=="board-lists") {
 //     console.log("bord");
 //   }
@@ -136,32 +143,58 @@ document.addEventListener("dragover", (e) => {
 //     // console.log(e.target.getBoundingClientRect());
 //   }
 // });
-// document.addEventListener("dragleave",(e)=>{
-//   console.log(e);
-// })
+
+document.addEventListener("dragleave", (e) => {
+  const listElement = e.target.closest(".list-cards");
+  const boardElement = e.target.closest(".board-lists");
+  if (e.target?.name == "list-cards") {
+    // setTimeout(() => {
+    listElement.classList.remove("drag-over");
+    // }, 300);
+  }
+});
 
 document.addEventListener("drop", (e) => {
   e.preventDefault();
   const bord = e.target.closest(".board-lists");
   const list = e.target.closest(".list-cards");
-  if (bord && !list) {
-    // console.log("onbord");
-  }
-  if (bord && list) {
-    const data = e.dataTransfer.getData("text/plain");
-    if (data) {
-      // console.log("onlist");
-      const { prevBordId, prevListId, cardId } = JSON.parse(data);
+  const card = e.target.closest(".card-item");
+  const data = e.dataTransfer.getData("text/plain");
+  let cardsIndex;
+  if (data) {
+    const { prevBordId, prevListId, cardId } = JSON.parse(data);
+    if (bord && !list) {
+      const bordId = bord.parentElement.id;
+      // console.log("onbord");
+    }
+    if (bord && list) {
       const bordId = bord.parentElement.id;
       const listId = list.parentElement.id;
-      const newBord = swapCard(prevBordId, prevListId, bordId, listId, cardId);
+      if (card) {
+        const clientY = e.clientY;
+        const cardsY = card.getBoundingClientRect().y;
+        const cardsHeight = card.getBoundingClientRect().height;
+        cardsIndex = Array.from(list.children).indexOf(card);
+        clientY >= cardsY + cardsHeight / 2 && ++cardsIndex;
+      }
+      const newBord = swapCard(
+        prevBordId,
+        prevListId,
+        bordId,
+        listId,
+        cardId,
+        cardsIndex,
+      );
       renderBord(newBord);
     }
   }
 });
 
 document.addEventListener("dragend", (e) => {
+  document
+    .querySelectorAll(".list-cards")
+    .forEach((btn) => btn.classList.remove("drag-over"));
   setTimeout(() => {
     e.target.style.opacity = 1;
-  }, 300);
+  }, 350);
 });

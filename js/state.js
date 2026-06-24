@@ -34,7 +34,7 @@ function createCard(title) {
 }
 function addNewTo(array, obj, index = undefined) {
   if (index != undefined && index != null) {
-    array.splice(index, 0, obj);
+   array.splice(index, 0, obj);
   } else {
     array.push(obj);
   }
@@ -80,11 +80,18 @@ function removeCardToList(bordId, listId, cardId) {
   removeFrom(list.cards, cardId);
   return bord;
 }
-function swapCard(prevBordId, prevListId, bordId, listId, cardId) {
+function swapCard(
+  prevBordId,
+  prevListId,
+  bordId,
+  listId,
+  cardId,
+  index = undefined,
+) {
   const card = findCardById(prevBordId, prevListId, cardId);
   const prevBord = findBordById(bordId);
   const list = findListById(bordId, listId);
-  addNewTo(list.cards, card);
   const bord = removeCardToList(prevBordId, prevListId, cardId);
+  addNewTo(list.cards, card, index);
   return bord;
 }

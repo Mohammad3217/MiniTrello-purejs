@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mini trello</title>
+    <link
+      rel="shortcut icon"
+      href="https://play-lh.googleusercontent.com/n61MGuPfTK5t8ETbAAmc2nwy6CQnw5BFCqPSTRdsPbUc2e9MJhKu4GGB6qYgi2-B8-Cx6LVPPGqUKNkgPnO-xg=w480-h960"
+      type="image/png"
+    />
+    <style>
+      /* Reset & Base */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background: #f4f5f7;
+        color: #172b4d;
+        min-height: 100vh;
+      }
+
+      .app-container {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 20px 24px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Header */
+      .app-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding-bottom: 2px;
+        border-bottom: 2px solid #dfe1e6;
+        margin-bottom: 8px;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: #ffffff;
+        color: #172b4d;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+
+      .btn-primary {
+        background: #0052cc;
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background: #0747a6;
+      }
+
+      .btn-icon {
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .btn-add-board {
+        flex-shrink: 0;
+        margin-bottom: 8px;
+      }
+
+      /* Tabs Navigation */
+      .tabs-nav {
+        display: flex;
+        padding-bottom: 4px;
+        /* flex-wrap: wrap; */
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100vw;
+        gap: 8px;
+        flex: 1;
+      }
+
+      .tabs-nav .tab-btn {
+        padding: 8px 18px;
+        border: none;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: #ebecf0;
+        color: #172b4d;
+        white-space: nowrap;
+      }
+
+      .tabs-nav .tab-btn:hover {
+        background: #dfe1e6;
+        transform: scale(1.03);
+      }
+
+      .tabs-nav .tab-btn.active {
+        background: #0052cc;
+        color: #ffffff;
+      }
+
+      /* Main Content */
+      .main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Board */
+      .board {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 12px 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .board-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #172b4d;
+        margin-bottom: 20px;
+        padding-top: 4px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #f4f5f7;
+      }
+
+      .board-lists {
+        display: flex;
+        gap: 20px;
+        overflow-x: auto;
+        padding: 4px 2px 12px;
+        flex: 1;
+        align-items: flex-start;
+      }
+
+      /* List */
+      .list {
+        min-width: 280px;
+        max-width: 320px;
+        background: #f4f5f7;
+        border-radius: 12px;
+        padding: 14px 14px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        flex-shrink: 0;
+      }
+
+      .list-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #172b4d;
+        padding: 4px 6px 10px;
+        border-bottom: 1px solid #dfe1e6;
+        margin-bottom: 4px;
+      }
+
+      .list-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 2px 0;
+        list-style: none;
+        min-height: 40px;
+      }
+
+      /* Card */
+      .card-item {
+        background: #ffffff;
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 14px;
+        color: #172b4d;
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        transition: all 0.15s ease;
+        cursor: default;
+        border: 1px solid #f4f5f7;
+        word-break: break-word;
+      }
+      .card-item input {
+        margin-left: 8px;
+      }
+      .card-item:hover {
+        background: #fafbfc;
+        border-color: #dfe1e6;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      }
+
+      /* List & Card Buttons */
+      .btn-add-list,
+      .btn-add-card {
+        background: transparent;
+        border: none;
+        text-wrap: nowrap;
+        min-width: max-content;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #5e6c84;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        text-align: left;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-add-list:hover,
+      .btn-add-card:hover {
+        background: #dfe1e6;
+        color: #172b4d;
+      }
+
+      .btn-add-list .btn-icon,
+      .btn-add-card .btn-icon {
+        font-size: 16px;
+      }
+
+      .btn-add-list {
+        margin-top: 4px;
+      }
+
+      .btn-add-card {
+        margin-top: 2px;
+      }
+
+      /* Empty state */
+      .empty-board-message {
+        color: #5e6c84;
+        font-size: 14px;
+        padding: 30px 10px;
+        text-align: center;
+        background: #fafbfc;
+        border-radius: 10px;
+        border: 2px dashed #dfe1e6;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .app-container {
+          padding: 12px 16px;
+        }
+
+        .app-header {
+          gap: 12px;
+          flex-direction: row;
+          align-items: stretch;
+          padding-bottom: 2px;
+        }
+
+        .btn-add-board {
+          /* width: 100%; */
+          margin-bottom: 8px;
+          justify-content: center;
+        }
+
+        .tabs-nav {
+          /* justify-content: center; */
+          flex-wrap: nowrap;
+          padding-bottom: 8px;
+        }
+
+        .tabs-nav .tab-btn {
+          font-size: 12px;
+          padding: 6px 14px;
+        }
+
+        .board {
+          padding: 8px 16px;
+        }
+
+        .board-title {
+          font-size: 20px;
+        }
+
+        .board-lists {
+          gap: 14px;
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          padding-bottom: 16px;
+        }
+
+        .list {
+          min-width: 240px;
+          max-width: 280px;
+          padding: 12px;
+        }
+
+        .list-title {
+          font-size: 14px;
+        }
+
+        .card-item {
+          font-size: 13px;
+          padding: 8px 12px;
+        }
+
+        .btn {
+          font-size: 13px;
+          padding: 8px 14px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .app-container {
+          padding: 8px 10px;
+        }
+
+        .board {
+          padding: 8px 12px;
+        }
+
+        .board-title {
+          font-size: 18px;
+        }
+
+        .list {
+          min-width: 200px;
+          max-width: 240px;
+          padding: 10px;
+        }
+
+        .list-title {
+          font-size: 13px;
+        }
+
+        .card-item {
+          font-size: 12px;
+          padding: 6px 10px;
+        }
+
+        .btn {
+          font-size: 12px;
+          padding: 12px;
+        }
+        .tabs-nav {
+          /* justify-content: center; */
+          flex-wrap: nowrap;
+          padding-bottom: 8px;
+          overflow-x: auto;
+        }
+        .tabs-nav .tab-btn {
+          font-size: 11px;
+          padding: 4px 12px;
+        }
+      }
+
+      /* Scrollbar styling */
+      .board-lists::-webkit-scrollbar {
+        height: 8px;
+      }
+
+      .board-lists::-webkit-scrollbar-track {
+        background: #f4f5f7;
+        border-radius: 10px;
+      }
+
+      .board-lists::-webkit-scrollbar-thumb {
+        background: #dfe1e6;
+        border-radius: 10px;
+      }
+
+      .board-lists::-webkit-scrollbar-thumb:hover {
+        background: #c1c7d0;
+      }
+
+      /* ===== MODAL STYLES ===== */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        display: none;
+        justify-content: center;
+        align-items: start;
+        z-index: 9999;
+        padding: 20px;
+        padding-top: 10dvh;
+        animation: overlayFadeIn 0.3s ease;
+      }
+
+      @keyframes overlayFadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes modalSlideIn {
+        from {
+          transform: translateY(-30px) scale(0.95);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0) scale(1);
+          opacity: 1;
+        }
+      }
+
+      @keyframes modalSlideOut {
+        from {
+          transform: translateY(0) scale(1);
+          opacity: 1;
+        }
+        to {
+          transform: translateY(30px) scale(0.95);
+          opacity: 0;
+        }
+      }
+
+      .modal-container {
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 500px;
+        width: 100%;
+        padding: 0;
+        animation: modalSlideIn 0.3s ease forwards;
+        overflow: hidden;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 24px 16px;
+        border-bottom: 2px solid #f4f5f7;
+      }
+
+      .modal-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #172b4d;
+        margin: 0;
+      }
+
+      .modal-close-btn {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #5e6c84;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        line-height: 1;
+      }
+
+      .modal-close-btn:hover {
+        background: #f4f5f7;
+        color: #172b4d;
+        transform: rotate(90deg);
+      }
+
+      .modal-body {
+        padding: 24px;
+      }
+
+      .modal-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #172b4d;
+        margin-bottom: 8px;
+      }
+
+      .modal-input {
+        width: 100%;
+        padding: 12px 16px;
+        font-size: 15px;
+        border: 2px solid #dfe1e6;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+        background: #fafbfc;
+        color: #172b4d;
+        outline: none;
+        box-sizing: border-box;
+      }
+
+      .modal-input:focus {
+        border-color: #0052cc;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(0, 82, 204, 0.1);
+      }
+
+      .modal-input::placeholder {
+        color: #a5adba;
+      }
+
+      .modal-input.error {
+        border-color: #e74c3c;
+        background: #fff5f5;
+      }
+
+      .modal-error {
+        color: #e74c3c;
+        font-size: 13px;
+        font-weight: 500;
+        margin-top: 8px;
+        display: none;
+        padding: 6px 12px;
+        background: #fff5f5;
+        border-radius: 6px;
+        border-left: 3px solid #e74c3c;
+      }
+
+      .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 16px 24px 24px;
+        border-top: 2px solid #f4f5f7;
+        background: #fafbfc;
+      }
+
+      .modal-footer .btn {
+        min-width: 100px;
+        justify-content: center;
+      }
+
+      /* Button variants for modal */
+      .btn-secondary {
+        background: #ebecf0;
+        color: #172b4d;
+      }
+
+      .btn-secondary:hover {
+        background: #dfe1e6;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      /* Responsive modal */
+      @media (max-width: 600px) {
+        .modal-container {
+          margin: 10px;
+          max-width: 100%;
+        }
+
+        .modal-header {
+          padding: 16px 18px 12px;
+        }
+
+        .modal-title {
+          font-size: 18px;
+        }
+
+        .modal-body {
+          padding: 18px;
+        }
+
+        .modal-footer {
+          padding: 12px 18px 18px;
+          flex-direction: column-reverse;
+        }
+
+        .modal-footer .btn {
+          width: 100%;
+          min-width: unset;
+        }
+
+        .modal-close-btn {
+          font-size: 20px;
+        }
+      }
+
+      @media (max-width: 400px) {
+        .modal-container {
+          border-radius: 12px;
+        }
+
+        .modal-title {
+          font-size: 16px;
+        }
+
+        .modal-input {
+          font-size: 14px;
+          padding: 10px 14px;
+        }
+
+        .modal-body {
+          padding: 14px;
+        }
+      }
+      @supports not (height: 1dvh) {
+        .modal-overlay {
+          max-height: 10vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="app-header">
+        <button
+          class="btn btn-primary btn-add-board"
+          id="start"
+          name="addBord"
+          type="button"
+        >
+          <span class="btn-icon">＋</span> New Board
+        </button>
+        <nav class="tabs-nav" id="tabs"></nav>
+      </header>
+      <main class="main-content" id="main"></main>
+    </div>
+    <script>
+      function saveData(data) {
+        window.localStorage.setItem("allData", JSON.stringify(data));
+      }
+      function loadData() {
+        const data = window.localStorage.getItem("allData");
+        if (data) return JSON.parse(data);
+        return [];
+      }
+    </script>
+    <script>
+      const allData = loadData();
+      const createUniqueId = (() => {
+        let c = 0;
+        return () =>
+          Date.now().toString(36) +
+          (c++).toString(36).padStart(4, "0") +
+          Math.random().toString(36).substring(2, 5);
+      })();
+      function createBord(title, lists) {
+        const id = createUniqueId();
+        const obj = {};
+
+        obj.id = id;
+        obj.title = title || "not Name";
+        obj.lists = lists || [];
+        allData.push(obj);
+        return obj;
+      }
+      function createList(title, cards) {
+        const id = createUniqueId();
+        const obj = {};
+        obj.id = id;
+        obj.title = title || "";
+        obj.cards = cards || [];
+        return obj;
+      }
+      function createCard(title) {
+        const id = createUniqueId();
+        const obj = {};
+        obj.id = id;
+        obj.title = title;
+        obj.complited = false;
+        return obj;
+      }
+      function addNewTo(array, obj, index = undefined) {
+        if (index != undefined && index != null) {
+          array.splice(index, 0, obj);
+        } else {
+          array.push(obj);
+        }
+      }
+
+      function removeFrom(array, id) {
+        const index = array.findIndex((item) => item.id == id);
+        array.splice(index, 1);
+      }
+      function rename(obj, title) {
+        obj.title = title;
+      }
+      function updateCardComplited(card, complited) {
+        card.complited = complited;
+      }
+      function findBordById(id) {
+        return allData.find((b) => b.id == id);
+      }
+      function findListById(bordId, id) {
+        const lists = findBordById(bordId)?.lists;
+        return lists.find((l) => l.id == id);
+      }
+      function findCardById(bordId, listId, id) {
+        const cards = findListById(bordId, listId)?.cards;
+        return cards.find((c) => c.id == id);
+      }
+      function addListToBord(bordId, title) {
+        const bord = findBordById(bordId);
+        const list = createList(title);
+        addNewTo(bord.lists, list);
+        return bord;
+      }
+      function addCardToList(bordId, listId, title, index = undefined) {
+        const bord = findBordById(bordId);
+        const list = findListById(bordId, listId);
+        const card = createCard(title);
+        addNewTo(list.cards, card, index);
+        return bord;
+      }
+      function removeCardToList(bordId, listId, cardId) {
+        const bord = findBordById(bordId);
+        const list = findListById(bordId, listId);
+        removeFrom(list.cards, cardId);
+        return bord;
+      }
+      function swapCard(prevBordId, prevListId, bordId, listId, cardId) {
+        const card = findCardById(prevBordId, prevListId, cardId);
+        const prevBord = findBordById(bordId);
+        const list = findListById(bordId, listId);
+        addNewTo(list.cards, card);
+        const bord = removeCardToList(prevBordId, prevListId, cardId);
+        return bord;
+      }
+    </script>
+    <script>
+      // Modal Manager
+      const ModalManager = {
+        overlay: null,
+        modal: null,
+        isOpen: false,
+        resolve: null,
+
+        init() {
+          // Create overlay
+          this.overlay = document.createElement("div");
+          this.overlay.className = "modal-overlay";
+          this.overlay.style.display = "none";
+
+          // Create modal
+          this.modal = document.createElement("div");
+          this.modal.className = "modal-container";
+
+          this.modal.innerHTML = `
+            <div class="modal-header">
+              <h3 class="modal-title">Enter Title</h3>
+              <button class="modal-close-btn" id="modalCloseBtn">✕</button>
+            </div>
+            <div class="modal-body">
+              <label for="modalInput" class="modal-label">Title:</label>
+              <input type="text" id="modalInput" class="modal-input" placeholder="Type your title here..." autofocus />
+              <div class="modal-error" id="modalError">Title cannot be empty!</div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+              <button class="btn btn-primary" id="modalConfirmBtn">Confirm</button>
+            </div>
+          `;
+
+          this.overlay.appendChild(this.modal);
+          document.body.appendChild(this.overlay);
+
+          // Bind events
+          this.bindEvents();
+        },
+
+        bindEvents() {
+          // Close on overlay click
+          this.overlay.addEventListener("click", (e) => {
+            if (e.target === this.overlay) {
+              this.close(null);
+            }
+          });
+
+          // Close button
+          document
+            .getElementById("modalCloseBtn")
+            .addEventListener("click", () => {
+              this.close(null);
+            });
+
+          // Cancel button
+          document
+            .getElementById("modalCancelBtn")
+            .addEventListener("click", () => {
+              this.close(null);
+            });
+
+          // Confirm button
+          document
+            .getElementById("modalConfirmBtn")
+            .addEventListener("click", () => {
+              this.confirm();
+            });
+
+          // Enter key on input
+          document
+            .getElementById("modalInput")
+            .addEventListener("keydown", (e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                this.confirm();
+              }
+              if (e.key === "Escape") {
+                this.close(null);
+              }
+            });
+
+          // Input validation on typing
+          document
+            .getElementById("modalInput")
+            .addEventListener("input", (e) => {
+              const errorEl = document.getElementById("modalError");
+              if (e.target.value.trim()) {
+                errorEl.style.display = "none";
+              }
+            });
+        },
+
+        confirm() {
+          const input = document.getElementById("modalInput");
+          const errorEl = document.getElementById("modalError");
+          const value = input.value.trim();
+
+          if (!value) {
+            errorEl.style.display = "block";
+            input.focus();
+            input.style.borderColor = "#e74c3c";
+            return;
+          }
+
+          input.style.borderColor = "#0052cc";
+          this.close(value);
+        },
+
+        open(options = {}) {
+          return new Promise((resolve) => {
+            this.resolve = resolve;
+            this.isOpen = true;
+
+            // Set title
+            const titleEl = this.modal.querySelector(".modal-title");
+            titleEl.textContent = options.title || "Enter Title";
+
+            // Set placeholder
+            const input = document.getElementById("modalInput");
+            input.placeholder =
+              options.placeholder || "Type your title here...";
+            input.value = options.defaultValue || "";
+            input.style.borderColor = "#dfe1e6";
+
+            // Hide error
+            document.getElementById("modalError").style.display = "none";
+
+            // Show modal with animation
+            this.overlay.style.display = "flex";
+            this.modal.style.animation = "none";
+            this.modal.offsetHeight; // Trigger reflow
+            this.modal.style.animation = "modalSlideIn 0.3s ease forwards";
+
+            // Focus input after animation
+            setTimeout(() => {
+              input.focus();
+              if (options.defaultValue) {
+                input.setSelectionRange(0, input.value.length);
+              }
+            }, 200);
+          });
+        },
+
+        close(value) {
+          if (!this.isOpen) return;
+
+          this.isOpen = false;
+          this.overlay.style.display = "none";
+
+          if (this.resolve) {
+            this.resolve(value);
+            this.resolve = null;
+          }
+        },
+
+        // Clean up
+        destroy() {
+          if (this.overlay && this.overlay.parentNode) {
+            this.overlay.parentNode.removeChild(this.overlay);
+          }
+        },
+      };
+
+      // Initialize modal on page load
+      document.addEventListener("DOMContentLoaded", () => {
+        ModalManager.init();
+      });
+
+      // New function to replace reciveTitle
+      async function showModal(options = {}) {
+        const result = await ModalManager.open(options);
+        return result;
+      }
+    </script>
+    <script>
+      const main = document.getElementById("main");
+      const tabs = document.getElementById("tabs");
+
+      function renderBordsTab() {
+        const btns = allData.map((bord) => createTabBtn(bord.id, bord.title));
+        tabs.replaceChildren(...btns);
+      }
+
+      function renderBord(bord) {
+        if (!bord) {
+          main.replaceChildren(createEmptyState());
+          return;
+        }
+
+        const listsContainer = document.createElement("div");
+        listsContainer.className = "board-lists";
+        listsContainer.name = "board-lists";
+
+        const lists = bord?.lists.map((list) => renderList(list));
+
+        const div = document.createElement("div");
+        div.className = "board";
+        div.id = bord.id;
+
+        const h = document.createElement("h3");
+        h.className = "board-title";
+        h.textContent = bord.title;
+
+        const addListBtn = document.createElement("button");
+        addListBtn.className = "btn btn-add-list";
+        addListBtn.name = "addList";
+        addListBtn.type = "button";
+        addListBtn.innerHTML = `<span class="btn-icon">＋</span> Add new list`;
+
+        listsContainer.replaceChildren(...lists, addListBtn);
+        div.replaceChildren(h, listsContainer);
+        main.replaceChildren(div);
+        saveData(allData);
+      }
+
+      function renderList(list) {
+        const cardsContainer = document.createElement("ul");
+        cardsContainer.className = "list-cards";
+        cardsContainer.name = "list-cards";
+        // cardsContainer.dragover =true;
+
+        const cards = list?.cards.map((card) => renderCard(card));
+
+        const div = document.createElement("div");
+        div.className = "list";
+        div.id = list.id;
+
+        const h = document.createElement("h2");
+        h.className = "list-title";
+        h.textContent = list.title;
+
+        const addCardBtn = document.createElement("button");
+        addCardBtn.className = "btn btn-add-card";
+        addCardBtn.name = "addCard";
+        addCardBtn.type = "button";
+        addCardBtn.innerHTML = `<span class="btn-icon">＋</span> Add new card`;
+
+        cardsContainer.replaceChildren(...cards);
+        div.replaceChildren(h, cardsContainer, addCardBtn);
+        div.draggable = true;
+        return div;
+      }
+
+      function renderCard(card) {
+        const li = document.createElement("li");
+        const check = document.createElement("input");
+        const title = document.createTextNode(card.title);
+        check.type = "checkbox";
+        check.name = "checkedCard";
+        check.checked = card.complited;
+        li.className = "card-item";
+        li.id = card.id;
+        li.replaceChildren(title, check);
+        li.draggable = true;
+        li.name = "card";
+        return li;
+      }
+
+      function createTabBtn(id, title) {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn";
+        btn.id = id;
+        btn.name = "tabsBtn";
+        btn.textContent = title;
+        return btn;
+      }
+
+      function createEmptyState() {
+        const div = document.createElement("div");
+        div.className = "empty-board-message";
+        div.textContent =
+          "📋 No board selected. Create a new board or select one from the tabs above.";
+        return div;
+      }
+
+      // Initial render
+      renderBordsTab();
+      // Select first board if exists
+      if (allData.length > 0) {
+        renderBord(allData[0]);
+      } else {
+        main.replaceChildren(createEmptyState());
+      }
+    </script>
+    <script>
+      document.addEventListener("click", (e) => {
+        // Tab button click
+        if (e.target?.name == "tabsBtn") {
+          const bordId = e.target?.id;
+          const bord = findBordById(bordId);
+          renderBord(bord);
+          // Update active tab
+          document
+            .querySelectorAll(".tab-btn")
+            .forEach((btn) => btn.classList.remove("active"));
+          e.target.classList.add("active");
+        }
+
+        // Add board
+        if (
+          e.target?.name == "addBord" ||
+          e.target.closest?.('[name="addBord"]')
+        ) {
+          const target = e.target.closest?.('[name="addBord"]') || e.target;
+          handleAddBoard(target);
+        }
+
+        // Add list
+        if (
+          e.target?.name == "addList" ||
+          e.target.closest?.('[name="addList"]')
+        ) {
+          const target = e.target.closest?.('[name="addList"]') || e.target;
+          handleAddList(target);
+        }
+
+        // Add card
+        if (
+          e.target?.name == "addCard" ||
+          e.target.closest?.('[name="addCard"]')
+        ) {
+          const target = e.target.closest?.('[name="addCard"]') || e.target;
+          handleAddCard(target);
+        }
+        if (
+          e.target?.name == "checkedCard" ||
+          e.target.closest?.('[name="checkedCard"]')
+        ) {
+          const { bordId, listId } = handleIdis(e.target);
+          console.log({ bordId, listId });
+          const check = e.target.checked;
+          console.log(check);
+          const card = findCardById(bordId, listId, e.target.parentElement.id);
+
+          updateCardComplited(card, check);
+          saveData(allData);
+        }
+      });
+
+      // Async handlers for modal
+      async function handleAddBoard(target) {
+        const title = await showModal({
+          title: "Create New Board",
+          placeholder: "Enter board name...",
+          defaultValue: "My Board",
+        });
+
+        if (title === null || title === undefined) return; // User cancelled
+
+        const bord = createBord(title || "Untitled Board");
+        renderBordsTab();
+        renderBord(bord);
+
+        // Set active tab
+        const tabs = document.querySelectorAll(".tab-btn");
+        tabs.forEach((btn) => btn.classList.remove("active"));
+        const lastTab = tabs[tabs.length - 1];
+        if (lastTab) lastTab.classList.add("active");
+      }
+
+      async function handleAddList(target) {
+        const boardElement = target.closest(".board");
+        if (!boardElement) return;
+        const bordId = boardElement.id;
+
+        const title = await showModal({
+          title: "Add New List",
+          placeholder: "Enter list name...",
+          defaultValue: "New List",
+        });
+
+        if (title === null || title === undefined) return; // User cancelled
+
+        const bord = addListToBord(bordId, title || "Untitled List");
+        renderBord(bord);
+      }
+
+      async function handleAddCard(target) {
+        const listElement = target.closest(".list");
+        if (!listElement) return;
+        const boardElement = listElement.closest(".board");
+        if (!boardElement) return;
+        const bordId = boardElement.id;
+        const listId = listElement.id;
+
+        const title = await showModal({
+          title: "Add New Card",
+          placeholder: "Enter card title...",
+          defaultValue: "New Task",
+        });
+
+        if (title === null || title === undefined) return; // User cancelled
+
+        const bord = addCardToList(bordId, listId, title || "Untitled Card");
+        renderBord(bord);
+      }
+      function handleIdis(target) {
+        const listElement = target.closest(".list");
+        const boardElement = listElement.closest(".board");
+        const bordId = boardElement.id;
+        const listId = listElement.id;
+        return { bordId, listId };
+      }
+      document.addEventListener("dragstart", (e) => {
+        e.target.style.opacity = 0;
+        if (e.target?.name == "card") {
+          const prevBordId = e.target.closest(".board")?.id;
+          const prevListId = e.target.closest(".list")?.id;
+          const cardId = `${e.target.id}`;
+          idis = { prevBordId, prevListId, cardId };
+          e.dataTransfer.setData("text/plain", JSON.stringify(idis));
+        }
+        if (e.target?.name == "list-cards") {
+          // const cardId =e.target.id
+          console.log(e.target.name);
+        }
+      });
+      document.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        // console.log(e);
+      });
+      // document.addEventListener("dragenter", (e) => {
+      //   if (e.target?.name=="board-lists") {
+      //     console.log("bord");
+      //   }
+      //   if (e.target?.name == "list-cards") {
+      //     const ul=e.target.parentElement
+      //     console.log("ul");
+      //     // console.log(ul);
+      //     // console.log(e.target.getBoundingClientRect());
+      //   }
+      // });
+      // document.addEventListener("dragleave",(e)=>{
+      //   console.log(e);
+      // })
+
+      document.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const bord = e.target.closest(".board-lists");
+        const list = e.target.closest(".list-cards");
+        if (bord && !list) {
+          // console.log("onbord");
+        }
+        if (bord && list) {
+          const data = e.dataTransfer.getData("text/plain");
+          if (data) {
+            // console.log("onlist");
+            const { prevBordId, prevListId, cardId } = JSON.parse(data);
+            const bordId = bord.parentElement.id;
+            const listId = list.parentElement.id;
+            const newBord = swapCard(
+              prevBordId,
+              prevListId,
+              bordId,
+              listId,
+              cardId,
+            );
+            renderBord(newBord);
+          }
+        }
+      });
+
+      document.addEventListener("dragend", (e) => {
+        setTimeout(() => {
+          e.target.style.opacity = 1;
+        }, 300);
+      });
+    </script>
+    <script>
+      console.log("created by Mammad3217@gmail.com ... follow in github");
+    </script>
+  </body>
+</html>

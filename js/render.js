@@ -2,7 +2,11 @@ const main = document.getElementById("main");
 const tabs = document.getElementById("tabs");
 
 function renderBordsTab() {
-  const btns = allData.map((bord) => createTabBtn(bord.id, bord.title));
+  const btns = allData.map((bord) =>
+    bord.id == allData[0].id
+      ? createTabBtn(bord.id, bord.title, " active")
+      : createTabBtn(bord.id, bord.title),
+  );
   tabs.replaceChildren(...btns);
 }
 
@@ -30,7 +34,7 @@ function renderBord(bord) {
   addListBtn.className = "btn btn-add-list";
   addListBtn.name = "addList";
   addListBtn.type = "button";
-  addListBtn.innerHTML = `<span class="btn-icon">＋</span> Add new list`;
+  addListBtn.innerHTML = `<span class="btn-icon">＋</span> افزودن لیست جدید`;
 
   listsContainer.replaceChildren(...lists, addListBtn);
   div.replaceChildren(h, listsContainer);
@@ -58,7 +62,7 @@ function renderList(list) {
   addCardBtn.className = "btn btn-add-card";
   addCardBtn.name = "addCard";
   addCardBtn.type = "button";
-  addCardBtn.innerHTML = `<span class="btn-icon">＋</span> Add new card`;
+  addCardBtn.innerHTML = `<span class="btn-icon">＋</span> افزودن کارت `;
 
   cardsContainer.replaceChildren(...cards);
   div.replaceChildren(h, cardsContainer, addCardBtn);
@@ -81,9 +85,9 @@ function renderCard(card) {
   return li;
 }
 
-function createTabBtn(id, title) {
+function createTabBtn(id, title, classList="") {
   const btn = document.createElement("button");
-  btn.className = "tab-btn";
+  btn.className = "tab-btn" + classList;
   btn.id = id;
   btn.name = "tabsBtn";
   btn.textContent = title;
@@ -94,7 +98,7 @@ function createEmptyState() {
   const div = document.createElement("div");
   div.className = "empty-board-message";
   div.textContent =
-    "📋 No board selected. Create a new board or select one from the tabs above.";
+    "📋 هنوز هیچ صفحه ای نداری؟ میتونی با استفاده از دکمه بالا یه صفحه جدید بسازی... ";
   return div;
 }
 

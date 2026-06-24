@@ -21,13 +21,13 @@ const ModalManager = {
         <button class="modal-close-btn" id="modalCloseBtn">✕</button>
       </div>
       <div class="modal-body">
-        <label for="modalInput" class="modal-label">Title:</label>
-        <input type="text" id="modalInput" class="modal-input" placeholder="Type your title here..." autofocus />
-        <div class="modal-error" id="modalError">Title cannot be empty!</div>
+        <label for="modalInput" class="modal-label">عنوان:</label>
+        <input type="text" id="modalInput" class="modal-input" placeholder="اینجا عنوان مورد نطر را بنویسید..." autofocus />
+        <div class="modal-error" id="modalError">عنوان نمیتواند خالی باشد!</div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
-        <button class="btn btn-primary" id="modalConfirmBtn">Confirm</button>
+        <button class="btn btn-secondary" id="modalCancelBtn">بیخیال</button>
+        <button class="btn btn-primary" id="modalConfirmBtn">افزودن</button>
       </div>
     `;
 
@@ -104,11 +104,11 @@ const ModalManager = {
 
       // Set title
       const titleEl = this.modal.querySelector(".modal-title");
-      titleEl.textContent = options.title || "Enter Title";
+      titleEl.textContent = options.title || "عنوانی وارد کنید";
 
       // Set placeholder
       const input = document.getElementById("modalInput");
-      input.placeholder = options.placeholder || "Type your title here...";
+      input.placeholder = options.placeholder || "عنوان مورد نظر را اینجا وارد کنید";
       input.value = options.defaultValue || "";
       input.style.borderColor = "#dfe1e6";
 
