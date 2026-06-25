@@ -26,9 +26,10 @@ function renderBord(bord) {
   div.className = "board";
   div.id = bord.id;
 
-  const h = document.createElement("h3");
+  const h = document.createElement("input");
   h.className = "board-title";
-  h.textContent = bord.title;
+  h.name = "board-title";
+  h.value = bord.title;
 
   const addListBtn = document.createElement("button");
   addListBtn.className = "btn btn-add-list";
@@ -46,17 +47,18 @@ function renderList(list) {
   const cardsContainer = document.createElement("ul");
   cardsContainer.className = "list-cards";
   cardsContainer.name = "list-cards";
-  // cardsContainer.dragover =true;
 
   const cards = list?.cards.map((card) => renderCard(card));
 
   const div = document.createElement("div");
   div.className = "list";
+  div.name = "list";
   div.id = list.id;
 
-  const h = document.createElement("h2");
+  const h = document.createElement("input");
   h.className = "list-title";
-  h.textContent = list.title;
+  h.name = "list-title";
+  h.value = list.title;
 
   const addCardBtn = document.createElement("button");
   addCardBtn.className = "btn btn-add-card";

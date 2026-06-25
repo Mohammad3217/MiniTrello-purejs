@@ -34,7 +34,7 @@ function createCard(title) {
 }
 function addNewTo(array, obj, index = undefined) {
   if (index != undefined && index != null) {
-   array.splice(index, 0, obj);
+    array.splice(index, 0, obj);
   } else {
     array.push(obj);
   }
@@ -45,7 +45,7 @@ function removeFrom(array, id) {
   array.splice(index, 1);
 }
 function rename(obj, title) {
-  obj.title = title;
+  obj.title = title || "untitle";
 }
 function updateCardComplited(card, complited) {
   card.complited = complited;
@@ -80,6 +80,11 @@ function removeCardToList(bordId, listId, cardId) {
   removeFrom(list.cards, cardId);
   return bord;
 }
+function removeListToBord(bordId, listId) {
+  const bord = findBordById(bordId);
+  removeFrom(bord.lists, listId);
+  return bord;
+}
 function swapCard(
   prevBordId,
   prevListId,
@@ -89,9 +94,35 @@ function swapCard(
   index = undefined,
 ) {
   const card = findCardById(prevBordId, prevListId, cardId);
-  const prevBord = findBordById(bordId);
   const list = findListById(bordId, listId);
+  const cardIndex = list.cards.findIndex((c) => c.id == card.id);
+  if (cardIndex < index && cardIndex > -1) index--;
   const bord = removeCardToList(prevBordId, prevListId, cardId);
   addNewTo(list.cards, card, index);
   return bord;
+}
+function swapList(prevBordId, bordId, listId, index = undefined) {
+  const prevBord = findBordById(bordId);
+  const list = findListById(prevBordId, listId);
+  const listIndex = prevBord.lists.findIndex((l) => l.id == list.id);
+  if (listIndex < index && listIndex > -1) index--;
+  const bord = removeListToBord(prevBordId, listId);
+  addNewTo(bord.lists, list, index);
+  return bord;
+}
+function renameBord(id, title) {
+  const bord = findBordById(id);
+  rename(bord, title);
+}
+function renameList(bordId, ListId, title) {
+  const bord = findBordById(bordId);
+  const list = findListById(bordId, ListId);
+  rename(list, title);
+  return bord
+}
+function renameCard(bordId, ListId,cadId, title) {
+  const bord = findBordById(bordId);
+  const card = findCardById(bordId, ListId,cadId);
+  rename(card, title);
+  return bord
 }

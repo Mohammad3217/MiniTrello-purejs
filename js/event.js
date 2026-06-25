@@ -1,3 +1,22 @@
+let inputTitleDebunce;
+document.addEventListener("input", (e) => {
+  clearTimeout(inputTitleDebunce);
+  if (e.target?.name == "board-title") {
+    inputTitleDebunce = setTimeout(() => {
+      const bordId = e.target.parentElement.id;
+      const bord = renameBord(bordId, e.target.value);
+      renderBordsTab();
+    }, 500);
+  }
+  if (e.target?.name == "list-title") {
+    inputTitleDebunce = setTimeout(() => {
+      const bordId = e.target.closest(".board")?.id;
+      const listId = e.target.parentElement?.id;
+      const bord = renameList(bordId, listId, e.target.value);
+      renderBord(bord);
+    }, 1000);
+  }
+});
 document.addEventListener("click", (e) => {
   // Tab button click
   if (e.target?.name == "tabsBtn") {
@@ -28,6 +47,10 @@ document.addEventListener("click", (e) => {
     const target = e.target.closest?.('[name="addCard"]') || e.target;
     handleAddCard(target);
   }
+  if (e.target?.name == "card") {
+    handleRenameCard(e.target);
+  }
+  // toggle complited
   if (
     e.target?.name == "checkedCard" ||
     e.target.closest?.('[name="checkedCard"]')
@@ -98,6 +121,17 @@ async function handleAddCard(target) {
   const bord = addCardToList(bordId, listId, title || "Untitled Card");
   renderBord(bord);
 }
+async function handleRenameCard(target) {
+  const { bordId, listId } = handleIdis(target);
+  const title = await showModal({
+    title: "ویرایش عنوان",
+    placeholder: "عنوانی برای کارت انتخاب کنید...",
+    defaultValue: target.textContent,
+  });
+   if (title === null || title === undefined) return; // User cancelled
+  const bord = renameCard(bordId, listId, target.id, title);
+  renderBord(bord);
+}
 function handleIdis(target) {
   const listElement = target.closest(".list");
   const boardElement = listElement.closest(".board");
@@ -106,87 +140,121 @@ function handleIdis(target) {
   return { bordId, listId };
 }
 document.addEventListener("dragstart", (e) => {
-  e.target.style.opacity = 0;
+  e.target.style.opacity = 0.2;
+  // e.target.style.display = "none";
   if (e.target?.name == "card") {
     const prevBordId = e.target.closest(".board")?.id;
     const prevListId = e.target.closest(".list")?.id;
     const cardId = `${e.target.id}`;
-    idis = { prevBordId, prevListId, cardId };
-    e.dataTransfer.setData("text/plain", JSON.stringify(idis));
+    const data = { isDraged: "card", prevBordId, prevListId, cardId };
+    e.dataTransfer.setData("text/plain", JSON.stringify(data));
   }
-  if (e.target?.name == "list-cards") {
-    // const cardId =e.target.id
-    console.log(e.target.name);
-  }
-});
-document.addEventListener("dragover", (e) => {
-  e.preventDefault();
-  // console.log(e);
-});
-
-document.addEventListener("dragenter", (e) => {
-  const listElement = e.target.closest(".list-cards");
-  const boardElement = e.target.closest(".board-lists");
-  if (listElement && boardElement) {
-    // setTimeout(() => {
-    listElement.classList.add("drag-over");
-    // }, 300);
+  if (e.target?.name == "list") {
+    const prevBordId = e.target.closest(".board")?.id;
+    const listId = `${e.target.id}`;
+    const data = { isDraged: "list", prevBordId, listId };
+    e.dataTransfer.setData("text/plain", JSON.stringify(data));
   }
 });
-//   if (e.target?.name=="board-lists") {
-//     console.log("bord");
-//   }
-//   if (e.target?.name == "list-cards") {
-//     const ul=e.target.parentElement
-//     console.log("ul");
-//     // console.log(ul);
-//     // console.log(e.target.getBoundingClientRect());
-//   }
-// });
 
 document.addEventListener("dragleave", (e) => {
-  const listElement = e.target.closest(".list-cards");
+  const listElement = e.target.closest(".list");
+  const listUlElement = e.target.closest(".list-cards");
   const boardElement = e.target.closest(".board-lists");
-  if (e.target?.name == "list-cards") {
-    // setTimeout(() => {
-    listElement.classList.remove("drag-over");
-    // }, 300);
+  const cardElement = e.target.closest(".card-item");
+  const data = e.dataTransfer.getData("text/plain");
+  const { isDraged, prevBordId, prevListId, listId, cardId } = JSON.parse(data);
+  // if (isDraged == "card" && listUlElement) {
+  //   listUlElement.classList.remove("drag-over");
+  //   Array.from(listUlElement.children).forEach((cardEl) =>
+  //     cardEl.classList.remove("top", "bottom"),
+  //   );
+  // }
+  // if (isDraged == "card" && cardElement && e.target?.name == "card") {
+  //   cardElement.classList.remove("top", "bottom");
+  // }
+  // if (isDraged == "list" && e.target?.name == "list" && boardElement) {
+  //   listElement.classList.remove("dropover", "right", "left");
+  // }
+});
+// document.addEventListener("dragenter", (e) => {
+document.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  const listElement = e.target.closest(".list");
+  const listUlElement = e.target.closest(".list-cards");
+  const boardElement = e.target.closest(".board-lists");
+  const cardElement = e.target.closest(".card-item");
+  const data = e.dataTransfer.getData("text/plain");
+  const { isDraged, prevBordId, prevListId, listId, cardId } = JSON.parse(data);
+
+  if (isDraged == "card" && listUlElement) {
+    document
+      .querySelectorAll(".drag-over")
+      .forEach((ulElement) => ulElement.classList.remove("drag-over"));
+    listUlElement.classList.add("drag-over");
   }
+  // if (isDraged == "card" && listUlElement && e.target?.name == "card") {
+  //   // listUlElement.classList.add("drag-over");
+  //   const clientY = e.clientY;
+  //   const cardsY = cardElement.getBoundingClientRect().y;
+  //   const cardsHeight = cardElement.getBoundingClientRect().height;
+  //   const margin = clientY <= cardsY + cardsHeight / 2 ? "top" : "bottom";
+  //   if (margin == "top") {
+  //     cardElement.classList.remove("bottom");
+  //   } else {
+  //     cardElement.classList.remove("top");
+  //   }
+  //   cardElement.classList.add(margin);
+  // }
+  // if (isDraged == "list" && listElement) {
+  //   const clientX = e.clientX;
+  //   const listsX = listElement.getBoundingClientRect().x;
+  //   const listsWidth = listElement.getBoundingClientRect().width;
+  //   const margin = clientX <= listsX + listsWidth / 2 ? "left" : "right";
+  //   if (margin == "left") {
+  //     listElement.classList.remove("right");
+  //   } else {
+  //     listElement.classList.remove("left");
+  //   }
+  //   listElement.classList.add("dropover", margin);
+  // }
 });
 
 document.addEventListener("drop", (e) => {
   e.preventDefault();
-  const bord = e.target.closest(".board-lists");
-  const list = e.target.closest(".list-cards");
-  const card = e.target.closest(".card-item");
+  // console.log(e);
+  const bordElement = e.target.closest(".board-lists");
+  const listElement = e.target.closest(".list");
+  const listUlElement = e.target.closest(".list-cards");
+  const cardElement = e.target.closest(".card-item");
   const data = e.dataTransfer.getData("text/plain");
+  const { isDraged, prevBordId, prevListId, listId, cardId } = JSON.parse(data);
   let cardsIndex;
-  if (data) {
-    const { prevBordId, prevListId, cardId } = JSON.parse(data);
-    if (bord && !list) {
-      const bordId = bord.parentElement.id;
-      // console.log("onbord");
+  let listsIndex;
+  if (isDraged == "list" && bordElement) {
+    const bordId = bordElement.parentElement.id;
+    if (listElement) {
+      listsIndex = Array.from(bordElement.children).indexOf(listElement);
     }
-    if (bord && list) {
-      const bordId = bord.parentElement.id;
-      const listId = list.parentElement.id;
-      if (card) {
-        const clientY = e.clientY;
-        const cardsY = card.getBoundingClientRect().y;
-        const cardsHeight = card.getBoundingClientRect().height;
-        cardsIndex = Array.from(list.children).indexOf(card);
-        clientY >= cardsY + cardsHeight / 2 && ++cardsIndex;
-      }
-      const newBord = swapCard(
-        prevBordId,
-        prevListId,
-        bordId,
-        listId,
-        cardId,
-        cardsIndex,
-      );
-      renderBord(newBord);
+    const newBord = swapList(prevBordId, bordId, listId, listsIndex);
+    renderBord(newBord);
+  }
+
+  if (isDraged == "card" && bordElement && listUlElement) {
+    const bordId = bordElement.parentElement.id;
+    const listId = listUlElement.parentElement.id;
+    if (cardElement) {
+      cardsIndex = Array.from(listUlElement.children).indexOf(cardElement);
     }
+    const newBord = swapCard(
+      prevBordId,
+      prevListId,
+      bordId,
+      listId,
+      cardId,
+      cardsIndex,
+    );
+    renderBord(newBord);
   }
 });
 
@@ -196,5 +264,6 @@ document.addEventListener("dragend", (e) => {
     .forEach((btn) => btn.classList.remove("drag-over"));
   setTimeout(() => {
     e.target.style.opacity = 1;
+    // e.target.style.display = "none";
   }, 350);
 });
