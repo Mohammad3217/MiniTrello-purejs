@@ -108,7 +108,8 @@ const ModalManager = {
 
       // Set placeholder
       const input = document.getElementById("modalInput");
-      input.placeholder = options.placeholder || "عنوان مورد نظر را اینجا وارد کنید";
+      input.placeholder =
+        options.placeholder || "عنوان مورد نظر را اینجا وارد کنید";
       input.value = options.defaultValue || "";
       input.style.borderColor = "#dfe1e6";
 

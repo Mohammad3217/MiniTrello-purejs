@@ -62,6 +62,21 @@ document.addEventListener("click", (e) => {
     updateCardComplited(card, check);
     saveData(allData);
   }
+  //del bord
+  if (e.target?.name == "board-title") {
+    const delBtn = document.querySelector(".delBtn");
+    delBtn.style.left = "2vw";
+  } else {
+    const delBtn = document.querySelector(".delBtn");
+    if (delBtn) {
+      delBtn.style.left = "-22vw";
+    }
+  }
+  if (e.target.closest(".delBtn")) {
+    const bordId = e.target.closest(".board").id;
+    removeBord(bordId);
+    rerenderPage();
+  }
 });
 
 // Async handlers for modal
@@ -128,7 +143,7 @@ async function handleRenameCard(target) {
     placeholder: "عنوانی برای کارت انتخاب کنید...",
     defaultValue: target.textContent,
   });
-   if (title === null || title === undefined) return; // User cancelled
+  if (title === null || title === undefined) return; // User cancelled
   const bord = renameCard(bordId, listId, target.id, title);
   renderBord(bord);
 }
@@ -140,6 +155,10 @@ function handleIdis(target) {
   return { bordId, listId };
 }
 document.addEventListener("dragstart", (e) => {
+  const trash = document.querySelector(".trash");
+  setTimeout(() => {
+    trash.classList.add("active");
+  }, 350);
   e.target.style.opacity = 0.2;
   // e.target.style.display = "none";
   if (e.target?.name == "card") {
@@ -176,6 +195,9 @@ document.addEventListener("dragleave", (e) => {
   // if (isDraged == "list" && e.target?.name == "list" && boardElement) {
   //   listElement.classList.remove("dropover", "right", "left");
   // }
+  if (e.target?.name == "trash") {
+    e.target.classList.remove("hover");
+  }
 });
 // document.addEventListener("dragenter", (e) => {
 document.addEventListener("dragover", (e) => {
@@ -185,6 +207,7 @@ document.addEventListener("dragover", (e) => {
   const boardElement = e.target.closest(".board-lists");
   const cardElement = e.target.closest(".card-item");
   const data = e.dataTransfer.getData("text/plain");
+  const trashElement = e.target.closest(".trash");
   const { isDraged, prevBordId, prevListId, listId, cardId } = JSON.parse(data);
 
   if (isDraged == "card" && listUlElement) {
@@ -218,6 +241,9 @@ document.addEventListener("dragover", (e) => {
   //   }
   //   listElement.classList.add("dropover", margin);
   // }
+  if (trashElement) {
+    e.target.classList.add("hover");
+  }
 });
 
 document.addEventListener("drop", (e) => {
@@ -228,6 +254,7 @@ document.addEventListener("drop", (e) => {
   const listUlElement = e.target.closest(".list-cards");
   const cardElement = e.target.closest(".card-item");
   const data = e.dataTransfer.getData("text/plain");
+  const trashElement = e.target.closest(".trash");
   const { isDraged, prevBordId, prevListId, listId, cardId } = JSON.parse(data);
   let cardsIndex;
   let listsIndex;
@@ -237,7 +264,9 @@ document.addEventListener("drop", (e) => {
       listsIndex = Array.from(bordElement.children).indexOf(listElement);
     }
     const newBord = swapList(prevBordId, bordId, listId, listsIndex);
-    renderBord(newBord);
+    setTimeout(() => {
+      renderBord(newBord);
+    }, 350);
   }
 
   if (isDraged == "card" && bordElement && listUlElement) {
@@ -254,16 +283,33 @@ document.addEventListener("drop", (e) => {
       cardId,
       cardsIndex,
     );
-    renderBord(newBord);
+    setTimeout(() => {
+      renderBord(newBord);
+    }, 350);
+  }
+  if (trashElement) {
+    if (isDraged == "card") {
+      const newBord = removeCard(prevBordId, prevListId, cardId);
+      setTimeout(() => {
+        renderBord(newBord);
+      }, 350);
+    }
+    if (isDraged == "list") {
+      const newBord = removelist(prevBordId, listId);
+      setTimeout(() => {
+        renderBord(newBord);
+      }, 350);
+    }
   }
 });
 
 document.addEventListener("dragend", (e) => {
+  const trash = document.querySelector(".trash");
   document
     .querySelectorAll(".list-cards")
     .forEach((btn) => btn.classList.remove("drag-over"));
   setTimeout(() => {
     e.target.style.opacity = 1;
-    // e.target.style.display = "none";
+    trash.classList.remove("active");
   }, 350);
 });

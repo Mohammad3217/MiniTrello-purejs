@@ -19,8 +19,19 @@
 
       body {
         font-family:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          "Vazirmatn",
+          sans-serif,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          Oxygen,
+          Ubuntu,
           sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 600;
+        font-style: normal;
+        direction: rtl;
         background: #f4f5f7;
         color: #172b4d;
         min-height: 100vh;
@@ -47,6 +58,12 @@
       }
 
       /* Buttons */
+      .delBtn {
+        transition: all 350ms ease;
+        position: absolute;
+        padding: 8px 10px !important;
+        left: -20vw;
+      }
       .btn {
         display: inline-flex;
         align-items: center;
@@ -91,6 +108,9 @@
         flex-shrink: 0;
         margin-bottom: 8px;
       }
+      .btn-add-board .btn-title {
+        display: block;
+      }
 
       /* Tabs Navigation */
       .tabs-nav {
@@ -105,7 +125,7 @@
       }
 
       .tabs-nav .tab-btn {
-        padding: 8px 18px;
+        padding: 4px 18px;
         border: none;
         border-radius: 20px;
         font-size: 13px;
@@ -119,7 +139,6 @@
 
       .tabs-nav .tab-btn:hover {
         background: #dfe1e6;
-        transform: scale(1.03);
       }
 
       .tabs-nav .tab-btn.active {
@@ -137,19 +156,53 @@
       /* Board */
       .board {
         background: #ffffff;
-        border-radius: 12px;
+        border-radius: 8px;
         padding: 12px 24px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
         flex: 1;
         display: flex;
         flex-direction: column;
+        position: relative;
+      }
+      .board .trash {
+        background: rgba(55, 55, 55, 0.125);
+        height: 0px;
+        border: 1px solid rgba(0, 0, 0, 0.125);
+        border-radius: 8px;
+        width: 100%;
+        align-items: center;
+        display: flex;
+        justify-content: center;
+        color: black;
+        overflow: hidden;
+        opacity: 0;
+        transition: all 350ms ease;
+      }
+      .board .trash.hover {
+        background: rgba(255, 55, 55, 0.125);
+        color: rgba(255, 55, 55, 0.625);
+      }
+      .size-6 {
+        width: 24px;
+      }
+      .size-5 {
+        width: 16px;
+      }
+      .trash.active {
+        height: 44px;
+        opacity: 1;
       }
 
       .board-title {
         font-size: 24px;
         font-weight: 700;
         color: #172b4d;
+        font-family: inherit;
+        direction: auto;
+        outline: none;
+        border: none;
         margin-bottom: 20px;
+        margin-right: 20px;
         padding-top: 4px;
         padding-bottom: 8px;
         border-bottom: 2px solid #f4f5f7;
@@ -159,30 +212,68 @@
         display: flex;
         gap: 20px;
         overflow-x: auto;
-        padding: 4px 2px 12px;
+        padding: 0px 44px;
+        padding-left: 88px;
+        margin: 0 -12px;
         flex: 1;
+
         align-items: flex-start;
+      }
+      .board-lists::after,
+      .board-lists::before {
+        content: " ";
+        width: 40px;
+        height: 80dvh;
+        position: absolute;
+        z-index: 10;
+        top: 50px;
+        display: block;
+      }
+      .board-lists::after {
+        left: 0;
+        background: linear-gradient(to left, transparent, white);
+      }
+      .board-lists::before {
+        right: 0;
+        background: linear-gradient(to left, white, transparent);
       }
 
       /* List */
       .list {
-        min-width: 280px;
+        --width: 280px;
+        min-width: var(--width);
         max-width: 320px;
         background: #f4f5f7;
         border-radius: 12px;
         padding: 14px 14px 10px;
         display: flex;
+        position: relative;
         flex-direction: column;
         gap: 8px;
+
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
         flex-shrink: 0;
+        transition: all 350ms ease-in;
+      }
+      /* .list.dropover {
+} */
+      .list.dropover.right {
+        margin-right: var(--width);
+      }
+      .list.dropover.left {
+        margin-left: var(--width);
       }
 
       .list-title {
         font-size: 16px;
+        font-family: inherit;
+        direction: auto;
+        outline: none;
+        border: none;
         font-weight: 600;
         color: #172b4d;
-        padding: 4px 6px 10px;
+        padding: 4px 16px;
+        background: #f4f5f7;
         border-bottom: 1px solid #dfe1e6;
         margin-bottom: 4px;
       }
@@ -191,9 +282,10 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        padding: 2px 0;
+        padding: 2px 12px;
         list-style: none;
         min-height: 40px;
+        margin: 0 -12px 0;
       }
 
       /* Card */
@@ -213,7 +305,9 @@
         word-break: break-word;
       }
       .card-item input {
-        margin-left: 8px;
+        padding: 8px;
+        width: 18px;
+        margin-right: 8px;
       }
       .card-item:hover {
         background: #fafbfc;
@@ -235,7 +329,7 @@
         cursor: pointer;
         border-radius: 6px;
         transition: all 0.2s ease;
-        text-align: left;
+        /* text-align: left; */
         width: 100%;
         display: flex;
         align-items: center;
@@ -281,7 +375,7 @@
         .app-header {
           gap: 12px;
           flex-direction: row;
-          align-items: stretch;
+          /* align-items: stretch; */
           padding-bottom: 2px;
         }
 
@@ -299,7 +393,7 @@
 
         .tabs-nav .tab-btn {
           font-size: 12px;
-          padding: 6px 14px;
+          padding: 4px 14px;
         }
 
         .board {
@@ -357,6 +451,9 @@
           padding: 10px;
         }
 
+        /* .delBtn{
+    left: 4vw;
+  } */
         .list-title {
           font-size: 13px;
         }
@@ -369,6 +466,9 @@
         .btn {
           font-size: 12px;
           padding: 12px;
+        }
+        .btn-add-board .btn-title {
+          display: none;
         }
         .tabs-nav {
           /* justify-content: center; */
@@ -389,16 +489,48 @@
 
       .board-lists::-webkit-scrollbar-track {
         background: #f4f5f7;
-        border-radius: 10px;
+        border-radius: 8px;
       }
 
       .board-lists::-webkit-scrollbar-thumb {
         background: #dfe1e6;
-        border-radius: 10px;
+        border-radius: 8px;
       }
 
       .board-lists::-webkit-scrollbar-thumb:hover {
         background: #c1c7d0;
+      }
+      .list-cards.drag-over {
+        --cardH: 24px;
+        background: rgba(0, 82, 204, 0.08);
+        border-color: #0052cc;
+        min-height: 80px;
+        padding: 14px 12px 2px;
+        margin: -12px -12px 0;
+        /* transition: all 1s ease-in; */
+      }
+      .drag-over .top {
+        margin-top: var(--cardH);
+      }
+      .drag-over .bottom {
+        margin-bottom: var(--cardH);
+      }
+      .list-dropzone {
+        background: #000;
+      }
+      .list-dropzone:-moz-drag-over,
+      .list-dropzone:hover {
+        width: 44px;
+      }
+
+      .list-cards.drag-over::after {
+        content: "📥 Drop here";
+        display: block;
+        text-align: center;
+        color: #0052cc;
+        font-weight: 500;
+        font-size: 13px;
+        padding: 10px;
       }
 
       /* ===== MODAL STYLES ===== */
@@ -544,7 +676,7 @@
         padding: 6px 12px;
         background: #fff5f5;
         border-radius: 6px;
-        border-left: 3px solid #e74c3c;
+        border-right: 3px solid #e74c3c;
       }
 
       .modal-footer {
@@ -641,7 +773,8 @@
           name="addBord"
           type="button"
         >
-          <span class="btn-icon">＋</span> New Board
+          <span class="btn-icon">＋</span>
+          <span class="btn-title">افزودن صفحه</span>
         </button>
         <nav class="tabs-nav" id="tabs"></nav>
       </header>
@@ -651,13 +784,19 @@
       function saveData(data) {
         window.localStorage.setItem("allData", JSON.stringify(data));
       }
+      function saveLastBord(id) {
+        window.localStorage.setItem("lastBord", id);
+      }
+      function loadeLastBord() {
+        const data = window.localStorage.getItem("lastBord");
+        if (data) return data;
+      }
       function loadData() {
         const data = window.localStorage.getItem("allData");
         if (data) return JSON.parse(data);
         return [];
       }
-    </script>
-    <script>
+
       const allData = loadData();
       const createUniqueId = (() => {
         let c = 0;
@@ -669,10 +808,11 @@
       function createBord(title, lists) {
         const id = createUniqueId();
         const obj = {};
+        const defaultValue = createList("بدون عنوان");
 
         obj.id = id;
         obj.title = title || "not Name";
-        obj.lists = lists || [];
+        obj.lists = lists || [defaultValue];
         allData.push(obj);
         return obj;
       }
@@ -705,7 +845,7 @@
         array.splice(index, 1);
       }
       function rename(obj, title) {
-        obj.title = title;
+        obj.title = title || "untitle";
       }
       function updateCardComplited(card, complited) {
         card.complited = complited;
@@ -740,16 +880,67 @@
         removeFrom(list.cards, cardId);
         return bord;
       }
-      function swapCard(prevBordId, prevListId, bordId, listId, cardId) {
-        const card = findCardById(prevBordId, prevListId, cardId);
-        const prevBord = findBordById(bordId);
-        const list = findListById(bordId, listId);
-        addNewTo(list.cards, card);
-        const bord = removeCardToList(prevBordId, prevListId, cardId);
+      function removeListToBord(bordId, listId) {
+        const bord = findBordById(bordId);
+        removeFrom(bord.lists, listId);
         return bord;
       }
-    </script>
-    <script>
+      function swapCard(
+        prevBordId,
+        prevListId,
+        bordId,
+        listId,
+        cardId,
+        index = undefined,
+      ) {
+        const card = findCardById(prevBordId, prevListId, cardId);
+        const list = findListById(bordId, listId);
+        const cardIndex = list.cards.findIndex((c) => c.id == card.id);
+        if (cardIndex < index && cardIndex > -1) index--;
+        const bord = removeCardToList(prevBordId, prevListId, cardId);
+        addNewTo(list.cards, card, index);
+        return bord;
+      }
+      function swapList(prevBordId, bordId, listId, index = undefined) {
+        const prevBord = findBordById(bordId);
+        const list = findListById(prevBordId, listId);
+        const listIndex = prevBord.lists.findIndex((l) => l.id == list.id);
+        if (listIndex < index && listIndex > -1) index--;
+        const bord = removeListToBord(prevBordId, listId);
+        addNewTo(bord.lists, list, index);
+        return bord;
+      }
+      function renameBord(id, title) {
+        const bord = findBordById(id);
+        rename(bord, title);
+      }
+      function renameList(bordId, ListId, title) {
+        const bord = findBordById(bordId);
+        const list = findListById(bordId, ListId);
+        rename(list, title);
+        return bord;
+      }
+      function renameCard(bordId, ListId, cadId, title) {
+        const bord = findBordById(bordId);
+        const card = findCardById(bordId, ListId, cadId);
+        rename(card, title);
+        return bord;
+      }
+      function removeBord(bordId) {
+        removeFrom(allData, bordId);
+      }
+      function removelist(bordId, listId) {
+        const bord = findBordById(bordId);
+        removeFrom(bord.lists, listId);
+        return bord;
+      }
+      function removeCard(bordId, ListId, cardId) {
+        const bord = findBordById(bordId);
+        const list = findListById(bordId, ListId);
+        removeFrom(list.cards, cardId);
+        return bord;
+      }
+
       // Modal Manager
       const ModalManager = {
         overlay: null,
@@ -768,20 +959,20 @@
           this.modal.className = "modal-container";
 
           this.modal.innerHTML = `
-            <div class="modal-header">
-              <h3 class="modal-title">Enter Title</h3>
-              <button class="modal-close-btn" id="modalCloseBtn">✕</button>
-            </div>
-            <div class="modal-body">
-              <label for="modalInput" class="modal-label">Title:</label>
-              <input type="text" id="modalInput" class="modal-input" placeholder="Type your title here..." autofocus />
-              <div class="modal-error" id="modalError">Title cannot be empty!</div>
-            </div>
-            <div class="modal-footer">
-              <button class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
-              <button class="btn btn-primary" id="modalConfirmBtn">Confirm</button>
-            </div>
-          `;
+      <div class="modal-header">
+        <h3 class="modal-title">Enter Title</h3>
+        <button class="modal-close-btn" id="modalCloseBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <label for="modalInput" class="modal-label">عنوان:</label>
+        <input type="text" id="modalInput" class="modal-input" placeholder="اینجا عنوان مورد نطر را بنویسید..." autofocus />
+        <div class="modal-error" id="modalError">عنوان نمیتواند خالی باشد!</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modalCancelBtn">بیخیال</button>
+        <button class="btn btn-primary" id="modalConfirmBtn">افزودن</button>
+      </div>
+    `;
 
           this.overlay.appendChild(this.modal);
           document.body.appendChild(this.overlay);
@@ -866,12 +1057,12 @@
 
             // Set title
             const titleEl = this.modal.querySelector(".modal-title");
-            titleEl.textContent = options.title || "Enter Title";
+            titleEl.textContent = options.title || "عنوانی وارد کنید";
 
             // Set placeholder
             const input = document.getElementById("modalInput");
             input.placeholder =
-              options.placeholder || "Type your title here...";
+              options.placeholder || "عنوان مورد نظر را اینجا وارد کنید";
             input.value = options.defaultValue || "";
             input.style.borderColor = "#dfe1e6";
 
@@ -924,13 +1115,17 @@
         const result = await ModalManager.open(options);
         return result;
       }
-    </script>
-    <script>
+
       const main = document.getElementById("main");
       const tabs = document.getElementById("tabs");
 
-      function renderBordsTab() {
-        const btns = allData.map((bord) => createTabBtn(bord.id, bord.title));
+      function renderBordsTab(lastBordId = undefined) {
+        const activeBordId = lastBordId || allData[0]?.id;
+        const btns = allData.map((bord) =>
+          bord.id == activeBordId
+            ? createTabBtn(bord.id, bord.title, " active")
+            : createTabBtn(bord.id, bord.title),
+        );
         tabs.replaceChildren(...btns);
       }
 
@@ -939,7 +1134,7 @@
           main.replaceChildren(createEmptyState());
           return;
         }
-
+        saveLastBord(bord.id);
         const listsContainer = document.createElement("div");
         listsContainer.className = "board-lists";
         listsContainer.name = "board-lists";
@@ -949,19 +1144,28 @@
         const div = document.createElement("div");
         div.className = "board";
         div.id = bord.id;
+        const trash = document.createElement("div");
+        trash.name = "trash";
+        trash.className = "trash";
+        trash.textContent = "حذف";
+        trash.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6"><path fill-rule="evenodd" d="M16.5 4.478v.227a48.816 48.816 0 0 1 3.878.512.75.75 0 1 1-.256 1.478l-.209-.035-1.005 13.07a3 3 0 0 1-2.991 2.77H8.084a3 3 0 0 1-2.991-2.77L4.087 6.66l-.209.035a.75.75 0 0 1-.256-1.478A48.567 48.567 0 0 1 7.5 4.705v-.227c0-1.564 1.213-2.9 2.816-2.951a52.662 52.662 0 0 1 3.369 0c1.603.051 2.815 1.387 2.815 2.951Zm-6.136-1.452a51.196 51.196 0 0 1 3.273 0C14.39 3.05 15 3.684 15 4.478v.113a49.488 49.488 0 0 0-6 0v-.113c0-.794.609-1.428 1.364-1.452Zm-.355 5.945a.75.75 0 1 0-1.5.058l.347 9a.75.75 0 1 0 1.499-.058l-.346-9Zm5.48.058a.75.75 0 1 0-1.498-.058l-.347 9a.75.75 0 0 0 1.5.058l.345-9Z" clip-rule="evenodd" /></svg>`;
+        const removeBTN = document.createElement("button");
+        removeBTN.className = "btn btn-primary delBtn";
+        removeBTN.innerHTML = `<span class="btn-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5"><path fill-rule="evenodd" d="M16.5 4.478v.227a48.816 48.816 0 0 1 3.878.512.75.75 0 1 1-.256 1.478l-.209-.035-1.005 13.07a3 3 0 0 1-2.991 2.77H8.084a3 3 0 0 1-2.991-2.77L4.087 6.66l-.209.035a.75.75 0 0 1-.256-1.478A48.567 48.567 0 0 1 7.5 4.705v-.227c0-1.564 1.213-2.9 2.816-2.951a52.662 52.662 0 0 1 3.369 0c1.603.051 2.815 1.387 2.815 2.951Zm-6.136-1.452a51.196 51.196 0 0 1 3.273 0C14.39 3.05 15 3.684 15 4.478v.113a49.488 49.488 0 0 0-6 0v-.113c0-.794.609-1.428 1.364-1.452Zm-.355 5.945a.75.75 0 1 0-1.5.058l.347 9a.75.75 0 1 0 1.499-.058l-.346-9Zm5.48.058a.75.75 0 1 0-1.498-.058l-.347 9a.75.75 0 0 0 1.5.058l.345-9Z" clip-rule="evenodd" /></svg></span>`;
 
-        const h = document.createElement("h3");
+        const h = document.createElement("input");
         h.className = "board-title";
-        h.textContent = bord.title;
+        h.name = "board-title";
+        h.value = bord.title;
 
         const addListBtn = document.createElement("button");
         addListBtn.className = "btn btn-add-list";
         addListBtn.name = "addList";
         addListBtn.type = "button";
-        addListBtn.innerHTML = `<span class="btn-icon">＋</span> Add new list`;
+        addListBtn.innerHTML = `</span><span class="btn-icon">＋</span> افزودن لیست جدید`;
 
         listsContainer.replaceChildren(...lists, addListBtn);
-        div.replaceChildren(h, listsContainer);
+        div.replaceChildren(trash, h, listsContainer, removeBTN);
         main.replaceChildren(div);
         saveData(allData);
       }
@@ -970,23 +1174,24 @@
         const cardsContainer = document.createElement("ul");
         cardsContainer.className = "list-cards";
         cardsContainer.name = "list-cards";
-        // cardsContainer.dragover =true;
 
         const cards = list?.cards.map((card) => renderCard(card));
 
         const div = document.createElement("div");
         div.className = "list";
+        div.name = "list";
         div.id = list.id;
 
-        const h = document.createElement("h2");
+        const h = document.createElement("input");
         h.className = "list-title";
-        h.textContent = list.title;
+        h.name = "list-title";
+        h.value = list.title;
 
         const addCardBtn = document.createElement("button");
         addCardBtn.className = "btn btn-add-card";
         addCardBtn.name = "addCard";
         addCardBtn.type = "button";
-        addCardBtn.innerHTML = `<span class="btn-icon">＋</span> Add new card`;
+        addCardBtn.innerHTML = `<span class="btn-icon">＋</span> افزودن کارت `;
 
         cardsContainer.replaceChildren(...cards);
         div.replaceChildren(h, cardsContainer, addCardBtn);
@@ -1009,9 +1214,9 @@
         return li;
       }
 
-      function createTabBtn(id, title) {
+      function createTabBtn(id, title, classList = "") {
         const btn = document.createElement("button");
-        btn.className = "tab-btn";
+        btn.className = "tab-btn" + classList;
         btn.id = id;
         btn.name = "tabsBtn";
         btn.textContent = title;
@@ -1022,20 +1227,54 @@
         const div = document.createElement("div");
         div.className = "empty-board-message";
         div.textContent =
-          "📋 No board selected. Create a new board or select one from the tabs above.";
+          "📋  هیچ صفحه ای یافت نشد...!   میتونی با استفاده از دکمه بالا یه صفحه جدید بسازی... ";
         return div;
       }
 
-      // Initial render
-      renderBordsTab();
       // Select first board if exists
-      if (allData.length > 0) {
-        renderBord(allData[0]);
-      } else {
-        main.replaceChildren(createEmptyState());
+      function rerenderPage() {
+        if (allData.length > 0) {
+          const lastBordId = loadeLastBord();
+          if (lastBordId) {
+            const newBord = findBordById(lastBordId);
+            if (newBord) {
+              renderBord(newBord);
+              renderBordsTab(lastBordId);
+            } else {
+              renderBord(allData[0]);
+              renderBordsTab();
+            }
+            // Initial render
+          } else {
+            renderBord(allData[0]);
+          }
+        } else {
+          renderBordsTab();
+          saveData(allData);
+          main.replaceChildren(createEmptyState());
+        }
       }
-    </script>
-    <script>
+      rerenderPage();
+
+      let inputTitleDebunce;
+      document.addEventListener("input", (e) => {
+        clearTimeout(inputTitleDebunce);
+        if (e.target?.name == "board-title") {
+          inputTitleDebunce = setTimeout(() => {
+            const bordId = e.target.parentElement.id;
+            const bord = renameBord(bordId, e.target.value);
+            renderBordsTab();
+          }, 500);
+        }
+        if (e.target?.name == "list-title") {
+          inputTitleDebunce = setTimeout(() => {
+            const bordId = e.target.closest(".board")?.id;
+            const listId = e.target.parentElement?.id;
+            const bord = renameList(bordId, listId, e.target.value);
+            renderBord(bord);
+          }, 1000);
+        }
+      });
       document.addEventListener("click", (e) => {
         // Tab button click
         if (e.target?.name == "tabsBtn") {
@@ -1075,27 +1314,44 @@
           const target = e.target.closest?.('[name="addCard"]') || e.target;
           handleAddCard(target);
         }
+        if (e.target?.name == "card") {
+          handleRenameCard(e.target);
+        }
+        // toggle complited
         if (
           e.target?.name == "checkedCard" ||
           e.target.closest?.('[name="checkedCard"]')
         ) {
           const { bordId, listId } = handleIdis(e.target);
-          console.log({ bordId, listId });
-          const check = e.target.checked;
-          console.log(check);
-          const card = findCardById(bordId, listId, e.target.parentElement.id);
 
+          const check = e.target.checked;
+          const card = findCardById(bordId, listId, e.target.parentElement.id);
           updateCardComplited(card, check);
           saveData(allData);
+        }
+        //del bord
+        if (e.target?.name == "board-title") {
+          const delBtn = document.querySelector(".delBtn");
+          delBtn.style.left = "2vw";
+        } else {
+          const delBtn = document.querySelector(".delBtn");
+          if (delBtn) {
+            delBtn.style.left = "-22vw";
+          }
+        }
+        if (e.target.closest(".delBtn")) {
+          const bordId = e.target.closest(".board").id;
+          removeBord(bordId);
+          rerenderPage();
         }
       });
 
       // Async handlers for modal
       async function handleAddBoard(target) {
         const title = await showModal({
-          title: "Create New Board",
-          placeholder: "Enter board name...",
-          defaultValue: "My Board",
+          title: "افزودن یک صفحه جدید",
+          placeholder: "نامی برای صفحه انتخاب کنید",
+          defaultValue: "صفحه بدون عنوان ",
         });
 
         if (title === null || title === undefined) return; // User cancelled
@@ -1117,9 +1373,9 @@
         const bordId = boardElement.id;
 
         const title = await showModal({
-          title: "Add New List",
-          placeholder: "Enter list name...",
-          defaultValue: "New List",
+          title: "افزودن لیست جدید",
+          placeholder: "نامی برای لیست وارد کنید...",
+          defaultValue: "لیست جدید",
         });
 
         if (title === null || title === undefined) return; // User cancelled
@@ -1137,14 +1393,25 @@
         const listId = listElement.id;
 
         const title = await showModal({
-          title: "Add New Card",
-          placeholder: "Enter card title...",
-          defaultValue: "New Task",
+          title: "افزودن کارت جدید",
+          placeholder: "عنوانی برای کارت انتخاب کنید...",
+          defaultValue: "کارت جدید",
         });
 
         if (title === null || title === undefined) return; // User cancelled
 
         const bord = addCardToList(bordId, listId, title || "Untitled Card");
+        renderBord(bord);
+      }
+      async function handleRenameCard(target) {
+        const { bordId, listId } = handleIdis(target);
+        const title = await showModal({
+          title: "ویرایش عنوان",
+          placeholder: "عنوانی برای کارت انتخاب کنید...",
+          defaultValue: target.textContent,
+        });
+        if (title === null || title === undefined) return; // User cancelled
+        const bord = renameCard(bordId, listId, target.id, title);
         renderBord(bord);
       }
       function handleIdis(target) {
@@ -1155,72 +1422,137 @@
         return { bordId, listId };
       }
       document.addEventListener("dragstart", (e) => {
-        e.target.style.opacity = 0;
+        const trash = document.querySelector(".trash");
+        setTimeout(() => {
+          trash.classList.add("active");
+        }, 350);
+        e.target.style.opacity = 0.2;
+        // e.target.style.display = "none";
         if (e.target?.name == "card") {
           const prevBordId = e.target.closest(".board")?.id;
           const prevListId = e.target.closest(".list")?.id;
           const cardId = `${e.target.id}`;
-          idis = { prevBordId, prevListId, cardId };
-          e.dataTransfer.setData("text/plain", JSON.stringify(idis));
+          const data = { isDraged: "card", prevBordId, prevListId, cardId };
+          e.dataTransfer.setData("text/plain", JSON.stringify(data));
         }
-        if (e.target?.name == "list-cards") {
-          // const cardId =e.target.id
-          console.log(e.target.name);
+        if (e.target?.name == "list") {
+          const prevBordId = e.target.closest(".board")?.id;
+          const listId = `${e.target.id}`;
+          const data = { isDraged: "list", prevBordId, listId };
+          e.dataTransfer.setData("text/plain", JSON.stringify(data));
         }
       });
+
+      document.addEventListener("dragleave", (e) => {
+        const listElement = e.target.closest(".list");
+        const listUlElement = e.target.closest(".list-cards");
+        const boardElement = e.target.closest(".board-lists");
+        const cardElement = e.target.closest(".card-item");
+        const data = e.dataTransfer.getData("text/plain");
+        const { isDraged, prevBordId, prevListId, listId, cardId } =
+          JSON.parse(data);
+        if (e.target?.name == "trash") {
+          e.target.classList.remove("hover");
+        }
+      });
+
       document.addEventListener("dragover", (e) => {
         e.preventDefault();
-        // console.log(e);
+        const listElement = e.target.closest(".list");
+        const listUlElement = e.target.closest(".list-cards");
+        const boardElement = e.target.closest(".board-lists");
+        const cardElement = e.target.closest(".card-item");
+        const data = e.dataTransfer.getData("text/plain");
+        const trashElement = e.target.closest(".trash");
+        const { isDraged, prevBordId, prevListId, listId, cardId } =
+          JSON.parse(data);
+
+        if (isDraged == "card" && listUlElement) {
+          document
+            .querySelectorAll(".drag-over")
+            .forEach((ulElement) => ulElement.classList.remove("drag-over"));
+          listUlElement.classList.add("drag-over");
+        }
+
+        if (trashElement) {
+          e.target.classList.add("hover");
+        }
       });
-      // document.addEventListener("dragenter", (e) => {
-      //   if (e.target?.name=="board-lists") {
-      //     console.log("bord");
-      //   }
-      //   if (e.target?.name == "list-cards") {
-      //     const ul=e.target.parentElement
-      //     console.log("ul");
-      //     // console.log(ul);
-      //     // console.log(e.target.getBoundingClientRect());
-      //   }
-      // });
-      // document.addEventListener("dragleave",(e)=>{
-      //   console.log(e);
-      // })
 
       document.addEventListener("drop", (e) => {
         e.preventDefault();
-        const bord = e.target.closest(".board-lists");
-        const list = e.target.closest(".list-cards");
-        if (bord && !list) {
-          // console.log("onbord");
-        }
-        if (bord && list) {
-          const data = e.dataTransfer.getData("text/plain");
-          if (data) {
-            // console.log("onlist");
-            const { prevBordId, prevListId, cardId } = JSON.parse(data);
-            const bordId = bord.parentElement.id;
-            const listId = list.parentElement.id;
-            const newBord = swapCard(
-              prevBordId,
-              prevListId,
-              bordId,
-              listId,
-              cardId,
-            );
+
+        const bordElement = e.target.closest(".board-lists");
+        const listElement = e.target.closest(".list");
+        const listUlElement = e.target.closest(".list-cards");
+        const cardElement = e.target.closest(".card-item");
+        const data = e.dataTransfer.getData("text/plain");
+        const trashElement = e.target.closest(".trash");
+        const { isDraged, prevBordId, prevListId, listId, cardId } =
+          JSON.parse(data);
+        let cardsIndex;
+        let listsIndex;
+        if (isDraged == "list" && bordElement) {
+          const bordId = bordElement.parentElement.id;
+          if (listElement) {
+            listsIndex = Array.from(bordElement.children).indexOf(listElement);
+          }
+          const newBord = swapList(prevBordId, bordId, listId, listsIndex);
+          setTimeout(() => {
             renderBord(newBord);
+          }, 350);
+        }
+
+        if (isDraged == "card" && bordElement && listUlElement) {
+          const bordId = bordElement.parentElement.id;
+          const listId = listUlElement.parentElement.id;
+          if (cardElement) {
+            cardsIndex = Array.from(listUlElement.children).indexOf(
+              cardElement,
+            );
+          }
+          const newBord = swapCard(
+            prevBordId,
+            prevListId,
+            bordId,
+            listId,
+            cardId,
+            cardsIndex,
+          );
+          setTimeout(() => {
+            renderBord(newBord);
+          }, 350);
+        }
+        if (trashElement) {
+          if (isDraged == "card") {
+            const newBord = removeCard(prevBordId, prevListId, cardId);
+            setTimeout(() => {
+              renderBord(newBord);
+            }, 350);
+          }
+          if (isDraged == "list") {
+            const newBord = removelist(prevBordId, listId);
+            setTimeout(() => {
+              renderBord(newBord);
+            }, 350);
           }
         }
       });
 
       document.addEventListener("dragend", (e) => {
+        const trash = document.querySelector(".trash");
+        document
+          .querySelectorAll(".list-cards")
+          .forEach((btn) => btn.classList.remove("drag-over"));
         setTimeout(() => {
           e.target.style.opacity = 1;
-        }, 300);
+          trash.classList.remove("active");
+        }, 350);
       });
-    </script>
-    <script>
-      console.log("created by Mammad3217@gmail.com ... follow in github");
+
+      console.log(
+        "created by mammad3217@gmail.com ... follow in github by https://github.com/Mohammad3217",
+      );
     </script>
   </body>
 </html>

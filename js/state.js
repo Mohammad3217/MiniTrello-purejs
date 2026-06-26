@@ -9,10 +9,11 @@ const createUniqueId = (() => {
 function createBord(title, lists) {
   const id = createUniqueId();
   const obj = {};
+  const defaultValue = createList("بدون عنوان");
 
   obj.id = id;
   obj.title = title || "not Name";
-  obj.lists = lists || [];
+  obj.lists = lists || [defaultValue];
   allData.push(obj);
   return obj;
 }
@@ -118,11 +119,25 @@ function renameList(bordId, ListId, title) {
   const bord = findBordById(bordId);
   const list = findListById(bordId, ListId);
   rename(list, title);
-  return bord
+  return bord;
 }
-function renameCard(bordId, ListId,cadId, title) {
+function renameCard(bordId, ListId, cadId, title) {
   const bord = findBordById(bordId);
-  const card = findCardById(bordId, ListId,cadId);
+  const card = findCardById(bordId, ListId, cadId);
   rename(card, title);
-  return bord
+  return bord;
+}
+function removeBord(bordId) {
+  removeFrom(allData, bordId);
+}
+function removelist(bordId, listId) {
+  const bord = findBordById(bordId);
+  removeFrom(bord.lists, listId);
+  return bord;
+}
+function removeCard(bordId, ListId, cardId) {
+  const bord = findBordById(bordId);
+  const list = findListById(bordId, ListId);
+  removeFrom(list.cards, cardId);
+  return bord;
 }
