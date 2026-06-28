@@ -149,6 +149,8 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   flex: 1;
   display: flex;
+  max-width: 100vw;
+  overflow-x: hidden;
   flex-direction: column;
   position: relative;
 }
